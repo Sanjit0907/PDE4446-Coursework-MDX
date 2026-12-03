@@ -39,25 +39,3 @@ Phase 6 – Mechanical Improvements and 3D Printing
 14. Additional Chassis Layer Design and Fabrication: Designed and 3D printed an additional mounting layer for the chassis to accommodate the project's hardware and improve component arrangement.
 
 15. Ultrasonic Sensor Mount Design and Fabrication: Designed and 3D printed a dedicated mounting bracket for the ultrasonic sensor to provide a stable and suitable mounting position on the robot.
-
-Suggested GitHub commit history
-For GitHub, I would keep the commit messages shorter and action-oriented. You can use the following as a chronological commit sequence:
-
-
-No.	Suggested commit message
-01	Initial TI-RSLK MAX chassis assembly
-02	Configure and solder encoder connections
-03	Integrate Arduino Uno with motor driver and encoders
-04	Implement and verify encoder readings
-05	Test motor direction and speed
-06	Implement encoder-based closed-loop speed control
-07	Tune PI controller for straight-line motion
-08	Implement 3-second drive and 1-second stop sequence
-09	Introduce variable speed operating modes
-10	Integrate and test HC-SR04 ultrasonic sensor
-11	Configure obstacle detection and safety thresholds
-12	Research and select obstacle avoidance strategy
-13	Implement predefined right-side obstacle avoidance
-14	Integrate obstacle avoidance with straight-line control
-15	Design and print additional chassis mounting layer
-16	Design and print ultrasonic sensor mount
