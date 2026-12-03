@@ -104,8 +104,8 @@ const int PWM_MAX = 150;
 const float INTEGRAL_LIMIT = 60.0f;
 
 // -------------------- OBSTACLE SETTINGS ---------------------
-const float OBSTACLE_DETECT_CM = 20.0f;
-const float OBSTACLE_CLEAR_CM = 25.0f;
+const float OBSTACLE_DETECT_CM = 40.0f;   // was 20.0f
+const float OBSTACLE_CLEAR_CM  = 50.0f;   // was 25.0f
 const float SAFETY_STOP_CM = 15.0f;
 const float SAFETY_RESUME_CM = 20.0f;
 const uint32_t SENSOR_INTERVAL_MS = 100;
