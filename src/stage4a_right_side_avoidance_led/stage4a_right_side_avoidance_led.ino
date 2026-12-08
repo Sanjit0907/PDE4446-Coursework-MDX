@@ -2,25 +2,9 @@
 #include <Arduino.h>
 
 // ============================================================
-// TI-RSLK MAX - STAGE 4A
+// TI-RSLK MAX - STAGE 4
 // Closed-loop straight driving + three stops + obstacle slowdown
-// + encoder-based predetermined RIGHT-SIDE obstacle avoidance,
-// + operating mode LEDs, automatic start, and an adjustable turn angle.
-//
-// NEW IN 4A, compared with stage 4:
-//   1. RIGHT_ENC_INVERTED corrected from false to true. With the wrong sign
-//      ticksR decreased while driving forward, so the PI controller read a
-//      large negative velocity, saw an error of about 240 mm/s instead of
-//      zero, and drove the right motor to PWM_MAX - the robot curved left.
-//      Found by hand-turning each wheel one revolution and comparing counts.
-//   2. Operating mode LEDs on A0 (green), A1 (red), A2 (yellow).
-//   3. Automatic start 7 s after boot, so a run can be launched with the
-//      Uno's RESET button and no PC attached. 'x' cancels the countdown.
-//   4. TURN_ANGLE_DEG: all four avoidance turns come from one constant, so
-//      the turn can be trimmed without recomputing the wheel travel.
-//   5. Header threshold values corrected to match the code (20 cm, 520 mm).
-//
-// Stage 4 is kept unchanged as the earlier tested baseline.
+// + encoder-based predetermined RIGHT-SIDE obstacle avoidance.
 //
 // Normal behaviour:
 //   - Drive for 3 s, stop for 1 s, repeat three times.
