@@ -31,10 +31,9 @@ Middlesex University Dubai - MSc Robotics
 | Path | Contents |
 |---|---|
 | `src/` | Arduino sketches, one folder per sketch (required by the Arduino IDE) |
-| `hardware/` | Pin map, wiring diagram, component list |
-| `cad/` | 3D printed parts: chassis extension layer and ultrasonic sensor mount |
+| `hardware/` | Pin map and component list |
+| `cad/` | 3D printed parts: chassis extension layer and ultrasonic sensor mount, with the measured robot dimensions |
 | `docs/` | Development timeline, system design and justification, test results |
-| `tests/` | Raw measurement data in CSV form |
 
 ## Sketches
 

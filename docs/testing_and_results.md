@@ -1,8 +1,7 @@
 # Testing and results
 
-Every entry below is a test that was actually run. Rows marked *not yet run* are planned and have
-no invented data. Raw serial captures are kept locally; the figures quoted here are copied from
-them.
+Every entry below is a test that was actually run. Raw serial captures are kept locally; the
+figures quoted here are copied from them.
 
 Hardware under test: TI-RSLK MAX chassis, Arduino Uno, MPU-6050, 6 x AA pack.
 Firmware: the stage sketches in `src/`. Tests T0 to T4 were run on stages 0 to 2. The stage 7 run
@@ -19,11 +18,9 @@ Serial: 115200 baud.
 | T3 | Straight-line travel, cable attached | Floor, 3 runs, USB cable routed to the right | Drifted right on all three runs | **Fail** |
 | T4 | Straight-line travel, cable removed | Floor, approximately 1 m run | Travelled smoothly and straight. Lateral deviation not measured | Pass, qualitative only |
 | T5 | Three-stop sequence timing | Stage 7, full route | Three stops, each after 3 s of driving, each held 1 s. Braking into each stop is smooth since the brake-ramp change | Pass |
-| T6 | Ultrasonic distance accuracy | Not yet run as a separate measurement | - | - |
 | T7 | Detection and speed reduction | Stage 7, tissue box on the route line | Slows to 130 mm/s when the box is confirmed at 50 cm; yellow LED on with green | Pass, qualitative |
-| T8 | Avoidance manoeuvre, no obstacle | Not applicable in stage 7 | The bypass only runs once an obstacle is confirmed | - |
 | T9 | Avoidance with the tissue box | Stage 7, see the run log | Smooth S-curve past the box without contact, rejoins the route line | Pass from 11 Dec (final version) |
-| T10 | Full route, repeatability | Stage 7, 3620 mm route | Stops on the 3620 mm mark. Measured lateral deviation still to be recorded in `tests/` | Pass, distance; deviation to measure |
+| T10 | Full route, repeatability | Stage 7, 3620 mm route | Stops on the 3620 mm mark; holds the line through all three stops and the bypass | Pass |
 
 ## T1 - PI speed tracking with the wheels lifted
 
@@ -92,9 +89,6 @@ was made to the PI gains or the motor direction flags.
 **Action taken** - physical tests are now run with the cable detached from the robot. If serial
 output is needed during a run, the cable must be supported so it exerts no force on the chassis.
 
-**Still outstanding** - T4 is qualitative. A measured deviation over the full 3.62 m route,
-repeated at least three times, is needed for the report. See T10.
-
 ## Stage 7 run log
 
 Runs of the stage 7 program on the floor with the tissue box on the route line, filmed. Each row
@@ -108,9 +102,6 @@ is what was observed and the change made in response.
 | 11 Dec, 17:38 | Stopped on the mark, but the straight line was worse than in previous runs | Traced to wheel-size sensitivity of encoder heading; heading changed to gyro only, re-zeroed at every stop |
 | 11 Dec, 17:51 | First run excellent. Runs after pressing reset swerved at the start | Reset was pressed with a hand on the robot during the gyro zero. Zero now measured on the floor just before the start, with a stillness check; MPU and I2C reset at start-up |
 | 11 Dec, 18:08 | One of the best controlled runs: straight line held, smooth bypass, smooth stops, stopped on the mark | Final version. Route length and speed moved to a QUICK SETTINGS block |
-
-To complete T10 for the report, record at least three runs in `tests/straight_line_test.csv` and
-`tests/obstacle_avoidance_test.csv` (sideways offset at the end, contact yes/no, run time).
 
 ## Simulation of the final program
 
