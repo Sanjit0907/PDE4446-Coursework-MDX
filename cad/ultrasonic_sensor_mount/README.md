@@ -14,6 +14,9 @@ recorded here:
 
 | Measurement | Value |
 |---|---|
-| Sensor face height above the floor | mm |
-| Sensor face to the wheel axle | mm |
-| Sensor face to the rear-most point of the robot | mm |
+| Sensor face height above the floor | mm (to be measured) |
+| Sensor face to the wheel axle | 85 mm (`SENSOR_AHEAD_MM`) |
+| Wheel axle to the robot's furthest point on the side | 80 mm (`ROBOT_RADIUS_MM`) |
+| Breadboard overhang beyond the round body at the rear | 40 mm (`REAR_OVERHANG_MM`) |
+
+These are the values used by the bypass path planner in `src/stage7_path_bypass`.

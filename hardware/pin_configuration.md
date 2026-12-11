@@ -1,6 +1,6 @@
 # Arduino Uno pin configuration
 
-As wired and used by `src/stage4_right_side_avoidance`. The TI-RSLK MAX chassis board was
+As wired and used by `src/stage7_path_bypass` (the final program). The TI-RSLK MAX chassis board was
 designed for an MSP432 LaunchPad; the LaunchPad is not fitted, and the Arduino Uno drives the
 board's signals directly.
 
@@ -46,12 +46,36 @@ coast.
 
 D10 is already used by SLPL, which is why ECHO is on D7.
 
+## Gyro (MPU-6050 / GY-521 module)
+
+| Module pin | Arduino Uno pin | Note |
+|---|---|---|
+| VCC | 5 V | The GY-521 has its own 3.3 V regulator |
+| GND | GND | |
+| SDA | A4 (SDA) | I2C data |
+| SCL | A5 (SCL) | I2C clock, 400 kHz |
+| AD0 | GND or unconnected | Address 0x68 |
+
+Mounted flat, so the z axis is the robot's yaw. Left rotation reads positive
+(`GYRO_Z_INVERTED = false`), checked with `src/stage6a_imu_test`.
+
+## Mode LEDs
+
+| LED | Arduino Uno pin | Meaning |
+|---|---|---|
+| Green | A0 | Driving |
+| Red | A1 | Stopped |
+| Yellow | A2 | Obstacle / avoiding |
+
+Each through a 220 ohm resistor to the LED and then to GND. Combinations are listed in
+`docs/system_design.md`, section 7.
+
 ## Power and ground
 
 | Connection | Note |
 |---|---|
 | Common ground | The Arduino GND **must** be connected to a chassis board GND |
-| Arduino supply | USB from the laptop during development |
+| Arduino supply | Chassis board 5 V into the Arduino's 5 V pin for runs; USB from the laptop only for uploading and bench tests |
 | Motor supply | 6 x AA cells on the chassis board, through its own power switch |
 
 The chassis board generates its own 3.3 V (TLV1117LV) and 5 V (TPS568230). The board's `3V3` pin is
@@ -67,7 +91,7 @@ Values established by test and verified on the robot:
 const bool LEFT_MOTOR_INVERTED  = false;
 const bool RIGHT_MOTOR_INVERTED = false;
 const bool LEFT_ENC_INVERTED    = true;   // left encoder counts down when rolling forward
-const bool RIGHT_ENC_INVERTED   = false;
+const bool RIGHT_ENC_INVERTED   = true;    // corrected in stage 4A
 ```
 
 Forward corresponds to the direction pin being **LOW**. Do not change these without a specific
@@ -75,5 +99,4 @@ diagnostic reason.
 
 ## Free pins
 
-D0 and D1 are the USB serial lines and are left alone. A0, A1 and A2 are reserved for the mode
-LEDs (each through a 220 ohm resistor to the LED and then to GND).
+D0 and D1 are the USB serial lines and are left alone. A3 is the only unused analogue pin.

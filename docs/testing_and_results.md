@@ -4,9 +4,9 @@ Every entry below is a test that was actually run. Rows marked *not yet run* are
 no invented data. Raw serial captures are kept locally; the figures quoted here are copied from
 them.
 
-Hardware under test: TI-RSLK MAX chassis, Arduino Uno, 6 x AA pack.
-Firmware: the stage sketches in `src/`. Tests T0 to T2 were run on stages 0 to 2; later tests use
-stage 3C or stage 4 as noted.
+Hardware under test: TI-RSLK MAX chassis, Arduino Uno, MPU-6050, 6 x AA pack.
+Firmware: the stage sketches in `src/`. Tests T0 to T4 were run on stages 0 to 2. The stage 7 run
+log below covers the final program, `src/stage7_path_bypass/`.
 Serial: 115200 baud.
 
 ## Summary
@@ -18,12 +18,12 @@ Serial: 115200 baud.
 | T2 | PI speed tracking, on the floor | Floor, target 120 mm/s, USB attached | Start transient peaked at 195 mm/s, settled to 119 mm/s within about 8 telemetry samples. Tick counts within 1.4 % | Pass at steady state |
 | T3 | Straight-line travel, cable attached | Floor, 3 runs, USB cable routed to the right | Drifted right on all three runs | **Fail** |
 | T4 | Straight-line travel, cable removed | Floor, approximately 1 m run | Travelled smoothly and straight. Lateral deviation not measured | Pass, qualitative only |
-| T5 | Three-stop sequence timing | Not yet run | - | - |
-| T6 | Ultrasonic distance accuracy | Not yet run | - | - |
-| T7 | Detection and speed reduction | Not yet run | - | - |
-| T8 | Avoidance manoeuvre, no obstacle | Not yet run | - | - |
-| T9 | Avoidance manoeuvre with the cone | Not yet run | - | - |
-| T10 | Full route, repeatability | Not yet run | - | - |
+| T5 | Three-stop sequence timing | Stage 7, full route | Three stops, each after 3 s of driving, each held 1 s. Braking into each stop is smooth since the brake-ramp change | Pass |
+| T6 | Ultrasonic distance accuracy | Not yet run as a separate measurement | - | - |
+| T7 | Detection and speed reduction | Stage 7, tissue box on the route line | Slows to 130 mm/s when the box is confirmed at 50 cm; yellow LED on with green | Pass, qualitative |
+| T8 | Avoidance manoeuvre, no obstacle | Not applicable in stage 7 | The bypass only runs once an obstacle is confirmed | - |
+| T9 | Avoidance with the tissue box | Stage 7, see the run log | Smooth S-curve past the box without contact, rejoins the route line | Pass from 11 Dec (final version) |
+| T10 | Full route, repeatability | Stage 7, 3620 mm route | Stops on the 3620 mm mark. Measured lateral deviation still to be recorded in `tests/` | Pass, distance; deviation to measure |
 
 ## T1 - PI speed tracking with the wheels lifted
 
@@ -92,54 +92,57 @@ was made to the PI gains or the motor direction flags.
 **Action taken** - physical tests are now run with the cable detached from the robot. If serial
 output is needed during a run, the cable must be supported so it exerts no force on the chassis.
 
-**Still outstanding** - T4 is qualitative. A measured deviation over the full 4.4 m route,
+**Still outstanding** - T4 is qualitative. A measured deviation over the full 3.62 m route,
 repeated at least three times, is needed for the report. See T10.
 
-## Calibration still required
+## Stage 7 run log
 
-`COUNTS_PER_REV = 720` and the 70 mm wheel diameter are derived values. Until they are measured,
-every figure quoted in millimetres above is unverified in absolute terms, although the
-left-versus-right comparisons that the tests rely on remain valid.
+Runs of the stage 7 program on the floor with the tissue box on the route line, filmed. Each row
+is what was observed and the change made in response.
 
-### C1 - distance scale
+| Date and time | Observation | Change made |
+|---|---|---|
+| 10 Dec, evening | Bypass worked but passed tight to the box's far corner; run took about 38 s | Corner clearance measured (axle to side 80 mm, sensor 85 mm ahead, breadboard 40 mm rear overhang) and used in the path planner; cruise speed raised to 250 mm/s |
+| 11 Dec, 17:03 | About 33 s; robot touched the box during the bypass and stopped short of the 362 cm mark. The odometer read 1082 mm before the start | `r` resets the journey distance as well; odometry over-reading identified as the cause of the contact |
+| 11 Dec, 17:25 | Good run. Stopped about 33 cm before the 362 cm mark; slight wander after the bypass; braking into stops felt sharp | `COUNTS_PER_REV` 657 -> 720 (657 x 3620 / 3290 = 723); smooth brake ramps added |
+| 11 Dec, 17:38 | Stopped on the mark, but the straight line was worse than in previous runs | Traced to wheel-size sensitivity of encoder heading; heading changed to gyro only, re-zeroed at every stop |
+| 11 Dec, 17:51 | First run excellent. Runs after pressing reset swerved at the start | Reset was pressed with a hand on the robot during the gyro zero. Zero now measured on the floor just before the start, with a stillness check; MPU and I2C reset at start-up |
+| 11 Dec, 18:08 | One of the best controlled runs: straight line held, smooth bypass, smooth stops, stopped on the mark | Final version. Route length and speed moved to a QUICK SETTINGS block |
 
-1. Mark 1000 mm on the floor with tape.
-2. Send `r` to zero the encoder counts.
-3. Drive the robot from the start mark to the end mark and send `x`.
-4. Record `TICKS_L` and `TICKS_R`.
+To complete T10 for the report, record at least three runs in `tests/straight_line_test.csv` and
+`tests/obstacle_avoidance_test.csv` (sideways offset at the end, contact yes/no, run time).
 
-```
-MM_PER_TICK    = 1000 / mean(TICKS_L, TICKS_R)
-COUNTS_PER_REV = pi * 70 / MM_PER_TICK
-```
+## Simulation of the final program
 
-Repeat three times and record the spread. Data goes in `tests/encoder_calibration.csv`.
+The unmodified stage 7 sketch was also run against a software model of the robot (wheel and motor
+lag, encoder ticks, gyro with bias and noise, ultrasonic beam, robot outline including the
+breadboard). These are simulation figures, not measurements.
 
-### C2 - turn scale
+| Case | Run time | Worst sideways error | Closest approach to box | Speed when motors cut at stops |
+|---|---|---|---|---|
+| Box at 1000 / 1500 / 2200 mm, matched wheels | 22.8-23.5 s | 9 mm | 57 mm | 41-62 mm/s |
+| Same, wheels 0.5-1 % mismatched, noisy gyro | 23.0-23.5 s | 10-24 mm | 52 mm | 41-62 mm/s |
+| Previous version (encoder heading), wheels 0.5 % mismatched | 23.1 s | 198 mm | -5 mm (contact) at 2200 mm | - |
+| Route 3000 mm / 4500 mm at 250 mm/s | 21 s / 27 s | under 23 mm | 55 mm | under 70 mm/s |
+| Cruise 150 / 200 / 280 mm/s | 29.3 / 25.3 / 22.3 s | under 23 mm | 55 mm | under 70 mm/s |
 
-1. Place the robot against a straight edge and mark its heading.
-2. Command one 90 degree pivot.
-3. Measure the angle actually turned with a protractor.
-4. Repeat five times.
+## Calibration
 
-If the robot consistently turns 95 degrees, the commanded wheel travel is 5 % too long and the
-wheel track figure used in the calculation needs correcting by the same proportion. A 5 % turn
-error produces 45 mm of lateral drift over the 520 mm pass leg, which exceeds the 30 mm of designed
-clearance, so this calibration decides whether the manoeuvre clears the cone.
-
-### C3 - feedforward fit
-
-With the wheels lifted, hold a fixed PWM and record the steady speed at PWM = 20, 30, 40, 60 and
-80. A straight-line fit through those points gives the feedforward needed to replace the fixed
-`BASE_PWM = 65`.
-
-## Known issues found by inspection
-
-| Issue | Detail |
+| Item | Status |
 |---|---|
-| Stage 4 regressed the detection thresholds | Stage 3C uses `OBSTACLE_DETECT_CM = 40` and `OBSTACLE_CLEAR_CM = 50`, which is correct. Stage 4 changed them to 20 and 25, while its header comment and start-up banner still state the stage 3C values. The serial log therefore reports thresholds the code does not use. **Fix: restore 40 and 50 in stage 4.** |
-| Slowdown is not observable in stage 4 | With `OBSTACLE_DETECT_CM = 20` and `AVOIDANCE_TRIGGER_CM = 20`, the manoeuvre begins at the instant the obstacle is detected, so there is no interval of visibly reduced speed. Restoring the detect threshold to 40 cm gives roughly 20 cm, about 1.3 s at 60 mm/s, of visible slow driving before the bypass. |
-| Start-up overshoot | 63 % in T2, caused by the oversized fixed feedforward. It will recur on every resume after each of the three stops. |
-| Safety stop during the manoeuvre | While moving sideways the sensor points at whatever is beside the robot. An object within 15 cm latches the safety stop with no timeout, which would halt the robot mid-manoeuvre. |
-| No echo filtering | A single spurious short reading is enough to trigger the whole manoeuvre. |
-| LEDs not implemented | The brief requires mode indication. |
+| C1 - distance scale | Done on the full route: with `COUNTS_PER_REV = 657` the robot stopped at 3290 mm of 3620 mm, giving 723; set to 720, which matches the theoretical value, and the robot now stops on the mark. At the finish the sketch prints the check `COUNTS_PER_REV = 720 x ROUTE_LENGTH_MM / real distance`. |
+| C2 - turn scale | Replaced by a built-in check: after each bypass the sketch prints `# turning: gyro X deg, wheels Y deg, ratio R`. A ratio more than 5 % from 1.00 means `TRACK_WIDTH_MM` (148) needs scaling by that ratio. |
+| C3 - feedforward | Replaced the fixed `BASE_PWM = 65` with a feedforward that scales with speed (`8 + 0.28 x target`) plus a per-motor offset learnt during steady driving. |
+| Gyro zero | Automatic: measured on the floor before every start and re-learnt at every stop. The spread of the readings is printed; a still robot should read well under 150. |
+
+## Issues found earlier, and how they were resolved
+
+| Issue | Resolution |
+|---|---|
+| Stage 4 regressed the detection thresholds (20/25 cm) | Stage 7: slows at 50 cm, clears at 60 cm, bypass at 33 cm |
+| Slowdown not observable in stage 4 | About 17 cm of visibly slower driving before the bypass starts |
+| Start-up overshoot (63 % in T2) | Speed-scaled feedforward and the pull-away limit: 3-7 % |
+| Safety stop during the manoeuvre | Ultrasonic readings are ignored while the robot is curving and the sensor is pointed at the side of the box; the safety stop stays active on straights and during the pass, and resumes automatically above 20 cm |
+| No echo filtering | Median of the last three readings, and the obstacle must be confirmed before the speed reduction and bypass begin |
+| LEDs not implemented | Implemented on A0-A2 since stage 4A |
+| Robot swerved at the start after pressing reset | Gyro zero moved to just before the start, with a stillness check (see run log, 17:51) |
