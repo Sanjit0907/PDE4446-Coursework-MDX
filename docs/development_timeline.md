@@ -39,3 +39,32 @@ Phase 6 – Mechanical Improvements and 3D Printing
 14. Additional Chassis Layer Design and Fabrication: Designed and 3D printed an additional mounting layer for the chassis to accommodate the project's hardware and improve component arrangement.
 
 15. Ultrasonic Sensor Mount Design and Fabrication: Designed and 3D printed a dedicated mounting bracket for the ultrasonic sensor to provide a stable and suitable mounting position on the robot.
+
+
+Phase 7 – Smooth Obstacle Avoidance
+16. Mode LEDs and Auto-Start (Stage 4A): Fixed the encoder direction reading, added three mode LEDs (driving, stopped, avoiding) and a 7-second automatic start so the robot can run without a laptop attached.
+
+17. S-Curve Bypass (Stage 5): Replaced the pivot-turn manoeuvre with a continuous S-curve around the obstacle, measured with wheel odometry, so the robot no longer stops and turns on the spot.
+
+18. IMU Integration (Stages 6A and 6): Added the MPU-6050 gyro. Verified its orientation and sign convention on its own, then used it to measure heading during the bypass, where the wheels scrub and encoder heading is least reliable.
+
+19. Route-Frame Control (Stage 7A): Tracked progress along the original route and sideways offset from it, and corrected sign errors in the PI controller and pivot logic found during testing.
+
+20. Arc Bypass Phases (Stage 7B): Built the bypass as four chained phases – curve out, hold, curve back and realign – using gyro heading control.
+
+Phase 8 – Planned-Path Bypass and Final Tuning (Stage 7)
+21. Planned Path: The bypass path is now planned once, at the moment the obstacle is confirmed, as a smooth lane change out, a straight pass and a lane change back. It is sized from the measured robot dimensions (80 mm from axle to side, ultrasonic 85 mm ahead of the axle, breadboard overhanging 40 mm at the rear) and the 10 x 10 cm obstacle, then tracked with curvature feedforward, cross-track and heading feedback and a gyro yaw-rate loop.
+
+22. Speed-Scaled Feedforward: Replaced the fixed base PWM with a feedforward that scales with target speed plus a learnt per-motor offset, removing the speed surges at every phase change.
+
+23. Faster Run: Raised the normal speed from 120 to 250 mm/s and the obstacle and bypass speeds to 130 and 140 mm/s, taking the run from about 38 s to about 23 s.
+
+24. Distance Calibration: The robot stopped 33 cm short of the 362 cm mark. COUNTS_PER_REV was recalibrated to 720 (matching the theoretical 120:1 gearbox x 12 counts x 2 edges), after which it stops on the mark.
+
+25. Smooth Braking: Added a timed deceleration ramp into each scheduled stop and a distance-based ramp into the finish line, cutting the motors at about 50 mm/s instead of 250 mm/s without lengthening the run.
+
+26. Gyro Heading for Straight Lines: Testing showed the straight line depended on both wheels being exactly the same size. Heading now comes from the gyro alone, with its zero re-learnt during every 1-second stop.
+
+27. Reliable Start: The gyro zero is measured on the floor just before the auto-start, and the run waits if the robot was moved. The MPU-6050 and I2C bus are reset on every Arduino reset. This fixed runs that swerved at the start after pressing reset.
+
+28. Quick Settings: Route length and cruise speed are set by two values at the top of the sketch.
