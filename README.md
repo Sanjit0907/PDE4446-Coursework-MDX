@@ -532,6 +532,7 @@ control laws themselves.
 | [`docs/testing_and_results.md`](docs/testing_and_results.md) | Complete test record, telemetry and calibration |
 | [`docs/development_timeline.md`](docs/development_timeline.md) | Step-by-step development log |
 | [`docs/figures/`](docs/figures/) | Figures used in this report |
+| [`docs/presentation/`](docs/presentation/) | Project presentation: PowerPoint with animated slides, and a PDF copy for viewing in the browser |
 
 ---
 
